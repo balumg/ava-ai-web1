@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ava AI Chat</title>
+<style>
+  body { background: #121212; color: #fff; font-family: Arial; padding: 20px; transition: background 0.3s, color 0.3s; }
+  body.light { background: #f0f0f0; color: #000; }
+  #chat { border: 1px solid #444; padding: 10px; height: 400px; overflow-y: scroll; margin-bottom: 10px; }
+  #input { width: 70%; padding: 10px; }
+  #send, #toggle { padding: 10px; margin-left: 5px; }
+  .user { color: #0af; margin: 5px 0; }
+  .ava { color: #fa0; margin: 5px 0; }
+</style>
+</head>
+<body>
+<h1>Ava AI Chat</h1>
+<button id="toggle">Toggle Dark/Light Mode</button>
+<div id="chat"></div>
+<input type="text" id="input" placeholder="Type your question..."/>
+<button id="send">Send</button>
+
+<script>
+const chat = document.getElementById('chat');
+const input = document.getElementById('input');
+const send = document.getElementById('send');
+const toggle = document.getElementById('toggle');
+
+let conversation = [];
+
+// Slang normalization
+const slangMap = {
+  "wassup": "what's up","wazzup": "what's up","sup": "what's up","hru": "how are you",
+  "wut": "what","u": "you","ur": "your","r": "are","im": "i am","idk": "i don't know",
+  "lol": "that's funny","lmao": "that's really funny","brb": "be right back","btw": "by the way",
+  "thx": "thanks","ty": "thank you","np": "no problem","pls": "please","plz": "please",
+  "nah": "no","yea": "yes","yeah": "yes","yup": "yes","nope": "no","cuz": "because",
+  "cos": "because","tho": "though","omg": "oh my god","bruh": "bro","tru": "true",
+  "kinda": "kind of","gonna": "going to","wanna": "want to","gotta": "have to",
+  "alr": "alright","aight": "alright","ight": "alright"
+};
+
+const knowledgeBase = {
+  "java": "Java is a high-level, object-oriented programming language used widely in software development.",
+  "ai": "Artificial Intelligence simulates human intelligence in machines, enabling problem-solving, learning, and decision-making.",
+  "einstein": "Albert Einstein was a physicist known for the theory of relativity.",
+  "newton": "Isaac Newton formulated the laws of motion and universal gravitation.",
+  "computer": "A computer is a device capable of performing computations and executing programs.",
+  "solar system": "The Solar System consists of the Sun and all celestial objects bound to it by gravity.",
+  "internet": "The Internet is a global network connecting millions of computers and networks."
+};
+
+function normalize(input) {
+  input = input.toLowerCase().trim().replace(/\s+/g, ' ');
+  for (const key in slangMap) input = input.replace(new RegExp(`\b${key}\b`, 'g'), slangMap[key]);
+  return input;
+}
+
+function getResponse(input) {
+  input = normalize(input);
+
+  if (input.includes("hello") || input.includes("hi") || input.includes("hey")) return "Hey there! How’s it going?";
+  if (input.includes("how are you") || input.includes("hows it going")) return "I'm vibing and doing great — thanks! How about you?";
+  if (input.includes("what's up") || input.includes("whats up")) return "Not much, just chillin’ here with you.";
+  if (input.includes("bye") || input.includes("see ya") || input.includes("later")) return "See you later! Don’t forget to come back and chat.";
+  if (input.includes("thank")) return "You're welcome! Always happy to help.";
+  if (input.includes("joke")) return "Here’s one: Why did the computer get cold? Because it left its Windows open!";
+
+  if (input.match(/^[0-9+\-*/(). ]+$/)) {
+    try { return "The result is " + eval(input); } catch(e) { return "Hmm, that doesn’t look like a valid math expression."; }
+  }
+
+  for (const key in knowledgeBase) {
+    if (input.includes(key)) return knowledgeBase[key];
+  }
+
+  for (const msg of conversation) {
+    if (msg.role === "Ava" && msg.content === input) return "We already talked about that!";
+  }
+
+  return "Can you try rephrasing? Or should we talk about something else?";
+}
+
+function appendMessage(role, message) {
+  conversation.push({role, content: message});
+  const p = document.createElement('p');
+  p.innerHTML = `<strong>${role}:</strong> ${message}`;
+  p.className = role.toLowerCase();
+  chat.appendChild(p);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+send.addEventListener('click', sendQuestion);
+input.addEventListener('keypress', e => { if (e.key === 'Enter') sendQuestion(); });
+
+function sendQuestion() {
+  const question = input.value.trim();
+  if (!question) return;
+  appendMessage('User', question);
+  input.value = '';
+  const answer = getResponse(question);
+  appendMessage('Ava', answer);
+}
+
+toggle.addEventListener('click', () => {
+  document.body.classList.toggle('light');
+});
+</script>
+</body>
+</html>
